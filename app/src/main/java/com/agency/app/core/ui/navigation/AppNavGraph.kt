@@ -3,6 +3,7 @@ package com.agency.app.core.ui.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,7 +44,6 @@ import com.agency.app.feature_admin.ReceiptSettingsScreen
 import com.agency.app.feature_admin.ReceiptSettingsViewModel
 import com.agency.app.feature_auth.ForcePasswordChangeScreen
 import com.agency.app.feature_auth.ForcePasswordChangeViewModel
-import com.agency.app.feature_auth.LoginScreen
 import com.agency.app.feature_auth.LoginViewModel
 import com.agency.app.feature_buyer.BuyerArchiveScreen
 import com.agency.app.feature_buyer.BuyerArchiveViewModel
@@ -99,8 +99,8 @@ import com.agency.app.feature_warehouse.WarehouseStatsViewModel
 /**
  * جذر التطبيق.
  *
- * الشاشة الأولى تُقرَّر من الجلسة لا من ترتيب المسارات: بلا جلسة نعرض الدخول،
- * وبجلسة نعرض مخطط الشاشات المحمية. الحماية على مستوى التنقل لا على مستوى الزر.
+ * الشاشة الأولى تُقرَّر من الجلسة. في وضع التشغيل المفتوح تُفتح جلسة المدير
+ * عند الإقلاع؛ إذا تعذّر ذلك تُعرض رسالة خطأ ولا تظهر شاشة إدخال بيانات دخول.
  */
 @Composable
 fun AgencyRoot(
@@ -136,7 +136,7 @@ fun AgencyRoot(
         ) {
             when (val state = session) {
                 SessionState.Loading -> FullScreenLoading()
-                SessionState.SignedOut -> LoginHost(loginViewModel)
+                SessionState.SignedOut -> Text("تعذّر الدخول التلقائي. تحقق من وجود حساب مدير نشط في بيانات التطبيق.")
                 is SessionState.Active -> {
                     /*
                      * بوابة تغيير كلمة المرور تسبق المخطط كله، لا تُسجَّل كمسار
@@ -158,18 +158,6 @@ fun AgencyRoot(
             }
         }
     }
-}
-
-@Composable
-private fun LoginHost(viewModel: LoginViewModel) {
-    val state by viewModel.ui.collectAsState()
-    LoginScreen(
-        state = state,
-        onUsernameChange = viewModel::onUsernameChange,
-        onPasswordChange = viewModel::onPasswordChange,
-        onSubmit = viewModel::submit,
-        onBootstrap = { viewModel.bootstrap() }
-    )
 }
 
 /**
@@ -199,10 +187,6 @@ private fun AppNavHost(
                 viewModel = dashboardViewModel,
                 role = role,
                 userName = userName,
-                onSignOut = {
-                    dashboardViewModel.signOut()
-                    navController.popBackStack(Route.Dashboard, inclusive = true)
-                },
                 onNavigate = { destination -> navController.navigate(destination) },
             )
         }
