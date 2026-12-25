@@ -2,7 +2,10 @@ package com.agency.app.feature_auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agency.app.BuildConfig
 import com.agency.app.core.data.auth.AuthManager
+import com.agency.app.core.data.local.DebugSeed
+import com.agency.app.core.data.local.dao.UserDao
 import com.agency.app.core.data.auth.SessionState
 import com.agency.app.core.domain.model.AppError
 import com.agency.app.core.domain.model.Outcome
@@ -34,7 +37,8 @@ data class LoginUiState(
  */
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authManager: AuthManager
+    private val authManager: AuthManager,
+    private val userDao: UserDao,
 ) : ViewModel() {
 
     private val _ui = MutableStateFlow(LoginUiState())
@@ -65,7 +69,10 @@ class LoginViewModel @Inject constructor(
              * الاستثناء من الزرع لبقي المستخدم أمام دوّار لا ينتهي أبداً
              * بلا رسالة ولا مخرج. الفشل يجب أن يهبط إلى شاشة دخول.
              */
-            runCatching { authManager.bootstrap(defaultAdminPassword) }
+            runCatching {
+                if (BuildConfig.DEBUG) DebugSeed.ensureDebugUsers(userDao)
+                authManager.bootstrap(defaultAdminPassword)
+            }
                 .onFailure { authManager.signOut() }
             _ui.value = _ui.value.copy(isBootstrapping = false)
         }
