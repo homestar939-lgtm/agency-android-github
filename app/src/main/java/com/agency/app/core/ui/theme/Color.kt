@@ -2,10 +2,20 @@ package com.agency.app.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// Shared brand palette from the unified theme brief.
+val EmeraldPrimary = Color(0xFF0E4D40)
+val EmeraldPrimaryDark = Color(0xFF56C2A8)
+val EmeraldContainerLight = Color(0xFFD2EFE7)
+val EmeraldContainerDark = Color(0xFF0A332A)
+val GoldSecondary = Color(0xFFC9A24B)
+val GoldSecondaryDark = Color(0xFFE0BE6E)
+val GoldContainerLight = Color(0xFFF7EBD0)
+val GoldContainerDark = Color(0xFF3F3112)
+
 // ==================== Admin ====================
-val AdminPrimary = Color(0xFF0F2A47)
-val AdminSecondary = Color(0xFF0E7C66)
-val AdminTertiary = Color(0xFFC8A24A)
+val AdminPrimary = EmeraldPrimary
+val AdminSecondary = GoldSecondary
+val AdminTertiary = GoldSecondary
 
 // ==================== Warehouse ====================
 val WarehousePrimary = Color(0xFF1E4D6B)
