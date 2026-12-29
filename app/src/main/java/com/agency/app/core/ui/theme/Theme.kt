@@ -14,6 +14,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -60,8 +62,8 @@ private fun lightSchemeFor(role: UserRole) = when (role) {
     UserRole.ADMIN -> lightColorScheme(
         primary = AdminPrimary, onPrimary = Color.White,
         primaryContainer = Color(0xFFD5E2F0), onPrimaryContainer = AdminPrimary,
-        secondary = AdminSecondary, onSecondary = Color.White,
-        secondaryContainer = Color(0xFFD2EDE5), onSecondaryContainer = Color(0xFF00201A),
+        secondary = AdminSecondary, onSecondary = Color(0xFF231A04),
+        secondaryContainer = GoldContainerLight, onSecondaryContainer = Color(0xFF2D2106),
         tertiary = AdminTertiary, onTertiary = Color.White,
         tertiaryContainer = Color(0xFFF6E8C6), onTertiaryContainer = Color(0xFF3A2B00),
         background = SurfaceLight, onBackground = OnSurfaceLight,
@@ -130,12 +132,12 @@ private fun lightSchemeFor(role: UserRole) = when (role) {
 
 private fun darkSchemeFor(role: UserRole) = when (role) {
     UserRole.ADMIN -> darkColorScheme(
-        primary = Color(0xFF9FC5E8), onPrimary = Color(0xFF00213A),
-        primaryContainer = Color(0xFF0F2A47), onPrimaryContainer = Color(0xFFD5E2F0),
-        secondary = Color(0xFF7FD1BC), onSecondary = Color(0xFF00201A),
-        secondaryContainer = Color(0xFF00503F), onSecondaryContainer = Color(0xFFD2EDE5),
-        tertiary = Color(0xFFE5C98A), onTertiary = Color(0xFF3A2B00),
-        tertiaryContainer = Color(0xFF5A4300), onTertiaryContainer = Color(0xFFF6E8C6),
+        primary = EmeraldPrimaryDark, onPrimary = Color(0xFF05241D),
+        primaryContainer = EmeraldContainerDark, onPrimaryContainer = Color(0xFFD2EFE7),
+        secondary = GoldSecondaryDark, onSecondary = Color(0xFF2D2106),
+        secondaryContainer = GoldContainerDark, onSecondaryContainer = Color(0xFFF7EBD0),
+        tertiary = GoldSecondaryDark, onTertiary = Color(0xFF2D2106),
+        tertiaryContainer = GoldContainerDark, onTertiaryContainer = Color(0xFFF7EBD0),
         background = SurfaceDark, onBackground = OnSurfaceDark,
         surface = SurfaceDark, onSurface = OnSurfaceDark,
         surfaceVariant = SurfaceContainerDark, onSurfaceVariant = Color(0xFFC7C6CE),
@@ -243,7 +245,10 @@ fun AgencyAppTheme(
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
-    CompositionLocalProvider(LocalAgencyAccents provides accentFor(role)) {
+    CompositionLocalProvider(
+        LocalAgencyAccents provides accentFor(role),
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AgencyTypography,
