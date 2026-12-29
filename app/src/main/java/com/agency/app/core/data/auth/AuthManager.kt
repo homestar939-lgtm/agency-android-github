@@ -52,32 +52,37 @@ class AuthManager @Inject constructor(
 
     /**
      * تهيئة الجلسة عند بدء التطبيق:
-     * 1) يزرع حساب المدير إن كانت القاعدة فارغة (أول تشغيل)،
-     * 2) يعيد بناء الجلسة من المعرّف المحفوظ إن كان لا يزال صالحاً.
+     * يزرع حساب المدير إن كانت القاعدة فارغة، ثم يفتح جلسة المدير النشط
+     * تلقائياً من دون مطالبة المستخدم ببيانات دخول.
      */
     suspend fun bootstrap(defaultAdminPassword: String): Outcome<User?> {
-        userRepository.ensureSeedAdmin(defaultAdminPassword)
-        val savedId = store.getString(KEY_USER_ID)
-        if (savedId.isNullOrBlank()) {
-            _session.value = SessionState.SignedOut
-            return Outcome.Success(null)
-        }
-        return when (val result = userRepository.getUser(savedId)) {
+        when (val seeded = userRepository.ensureSeedAdmin(defaultAdminPassword)) {
             is Outcome.Failure -> {
                 clearSession()
-                Outcome.Success(null)
+                return seeded
             }
-            is Outcome.Success -> {
-                val user = result.value
-                if (!user.isActive) {
-                    clearSession()
-                    Outcome.Success(null)
-                } else {
-                    adopt(user, defaultAdminPassword)
-                    Outcome.Success(user)
-                }
-            }
+            is Outcome.Success -> Unit
         }
+
+        // وضع التشغيل المفتوح: ادخل تلقائياً بحساب المدير النشط بلا مطالبة
+        // باسم مستخدم أو كلمة مرور. هذا يلغي حاجز المصادقة لهذا التطبيق.
+        val admin = when (val result = userRepository.findByUsername(SEED_ADMIN_USERNAME)) {
+            is Outcome.Failure -> {
+                clearSession()
+                return result
+            }
+            is Outcome.Success -> result.value
+        }
+        if (admin == null || !admin.isActive || admin.role != UserRole.ADMIN) {
+            clearSession()
+            return Outcome.Success(null)
+        }
+
+        store.putString(KEY_USER_ID, admin.id)
+        _session.value = SessionState.Active(admin)
+        _mustChangePassword.value = false
+        userRepository.touchLastLogin(admin.id, TimeSource.now())
+        return Outcome.Success(admin)
     }
 
     /** تسجيل الدخول: يتحقق من كلمة المرور ثم يثبّت الجلسة محلياً. */

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.Assessment
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +60,6 @@ fun DashboardScreen(
     viewModel: DashboardViewModel,
     role: UserRole,
     userName: String,
-    onSignOut: () -> Unit,
     onNavigate: (Route) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -83,15 +80,6 @@ fun DashboardScreen(
             subtitle = "$userName — ${roleLabel(role)}",
             icon = Icons.Filled.Dashboard,
             accent = accents.primary,
-            trailing = {
-                IconButton(onClick = onSignOut) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = "خروج",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-            },
         )
 
         when (role) {

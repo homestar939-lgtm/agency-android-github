@@ -99,7 +99,7 @@ class BootFlowGuardTest {
             SessionState.Loading,
             authManager.session.value
         )
-        assertEquals(SessionState.SignedOut, authManager.session.value)
+        assertTrue("الإقلاع بلا بيانات دخول يجب أن يفتح جلسة المدير", authManager.session.value is SessionState.Active)
     }
 
     /**
@@ -121,29 +121,18 @@ class BootFlowGuardTest {
     }
 
     /**
-     * دخول المدير بكلمة المرور الافتراضية يفتح بوابة التغيير الإلزامي.
-     *
-     * هذا هو البند الأمني نفسه تحت الحماية: لو عُطِّلت البوابة سهواً،
-     * يبقى التطبيق يعمل ويبدو سليماً — وهذا أخطر من الانهيار.
+     * في الوضع المفتوح، الإقلاع نفسه يفتح جلسة المدير بلا بيانات دخول.
      */
     @Test
-    fun `admin signing in with default password must change it`() = runTest {
+    fun `bootstrap enters the admin account without credentials`() = runTest {
         val authManager = newAuthManager()
-        authManager.bootstrap(AuthManager.DEFAULT_ADMIN_PASSWORD)
-        assertFalse(
-            "لا بوابة قبل الدخول: الجلسة ليست نشطة بعد",
-            authManager.mustChangePassword.value
-        )
+        val result = authManager.bootstrap(AuthManager.DEFAULT_ADMIN_PASSWORD)
 
-        val signIn = authManager.signIn(
-            AuthManager.SEED_ADMIN_USERNAME,
-            AuthManager.DEFAULT_ADMIN_PASSWORD
-        )
-        assertTrue("دخول المدير يجب أن ينجح", signIn is Outcome.Success)
-        assertTrue(
-            "الدخول بالكلمة الافتراضية يجب أن يفرض التغيير",
-            authManager.mustChangePassword.value
-        )
+        assertTrue("الإقلاع يجب أن ينجح", result is Outcome.Success)
+        val active = authManager.session.value as? SessionState.Active
+        assertNotNull("يجب فتح جلسة تلقائية", active)
+        assertEquals(UserRole.ADMIN, active!!.user.role)
+        assertFalse("لا تُعرض بوابة تغيير كلمة المرور في وضع الدخول المفتوح", authManager.mustChangePassword.value)
     }
 
     /**

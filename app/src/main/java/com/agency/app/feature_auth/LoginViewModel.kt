@@ -53,8 +53,8 @@ class LoginViewModel @Inject constructor(
     private var bootstrapped = false
 
     /**
-     * تهيئة أول تشغيل: يزرع حساب المدير إن كانت القاعدة فارغة.
-     * كلمة المرور الأولية تُطلب من المستخدم لا تُخترع هنا.
+     * تهيئة التطبيق: يزرع حساب المدير عند الحاجة ويفتح جلسته تلقائياً.
+     * هذا الوضع لا يطلب اسم مستخدم أو كلمة مرور.
      */
     fun bootstrap(defaultAdminPassword: String = DEFAULT_ADMIN_PASSWORD) {
         if (bootstrapped) return
@@ -63,7 +63,7 @@ class LoginViewModel @Inject constructor(
             /*
              * `catch` هنا ليس ترفاً: الحالة الابتدائية `Loading`، ولو خرج
              * الاستثناء من الزرع لبقي المستخدم أمام دوّار لا ينتهي أبداً
-             * بلا رسالة ولا مخرج. الفشل يجب أن يهبط إلى شاشة دخول.
+             * بلا رسالة ولا مخرج. الفشل يهبط إلى حالة غير نشطة مع رسالة.
              */
             runCatching { authManager.bootstrap(defaultAdminPassword) }
                 .onFailure { authManager.signOut() }
